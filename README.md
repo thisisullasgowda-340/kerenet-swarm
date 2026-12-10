@@ -13,7 +13,10 @@ In cascading dam/bund-breach disasters across undulating peri-urban watersheds, 
 2. **The Golden Hour Entrapment Trap:** Ambulances and relief trucks dispatched after `T+18m` that descend toward low-lying crossings or industrial choke points risk becoming trapped in floodwater and washout gridlock instead of holding high ground on **Koppa Ridge Bypass (`928m`)**.
 3. **Greedy Starvation vs. Leximin Fairness:** Greedy dispatch starves remote or contested shelters once supply becomes scarce. **KereNet Swarm** solves a **Two-Pass Leximin Linear Program** via **SciPy (`scipy.optimize.linprog` with the `HiGHS` LP solver)** to first maximize the worst-case shelter fulfillment floor $z$, and then minimize total travel-time-weighted delivery cost while locking in that fairness floor.
 4. **Physics-Gated AI Commander:** Natural-language operator overrides are parsed via the **Gemini 2.5 Flash REST API** (`gemini-2.5-flash:generateContent`) and deterministically validated against the active flood-stage graph (`networkx.DiGraph`) before any override is accepted.
-
+5. **Monitor weather and vehicle locations:** Continuously monitor weather flood-stage progression (Stage 0–Stage 4, T+0m–T+52m) and live vehicle locations (current_edge, next_node, destination_node, remaining_cargo) across the S-VYASA/Jigani watershed.
+6. **Identify available supplies and local supplies:** Tracks available supplies and local supplies across staging depots (svyasa_campus, bannerghatta_upper) against shelter demand (S-VYASA Hostel Shelter, Kallubalu Rural Shelter, Jigani Town Shelter, Hulimangala Clinic).
+7. **Determine safe delivery routes:** Dynamically filters flooded roads and determines safe delivery routes via NetworkX shortest-path routing onto Koppa Ridge Bypass (928m) with sub-millisecond replan latency and Golden Hour trap alerts.
+8. **Autonomously coordinate relief orders and deliveries through a collaborative network of specialised AI agents:** Uses Two-Pass Leximin (SciPy HiGHS) optimization and Gemini 2.5 Flash physics-validated command parsing to autonomously coordinate relief orders and deliveries through a collaborative network of specialised AI agents.
 ---
 
 ## 2. Real-World Watershed Coordinates & 4-Stage Flood Cascade
