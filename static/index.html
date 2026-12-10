@@ -388,6 +388,7 @@
       { source: 'kallubalu_vivekananda_turn', target: 'svyasa_campus', travel_time_min: 4, flood_threshold_stage: 2, flooded: false },
       { source: 'bannerghatta_upper', target: 'koppa_ridge_bypass', travel_time_min: 14, flood_threshold_stage: null, flooded: false },
       { source: 'koppa_ridge_bypass', target: 'jigani_bus_stand', travel_time_min: 8, flood_threshold_stage: null, flooded: false },
+      { source: 'jigani_bus_stand', target: 'koppa_ridge_bypass', travel_time_min: 8, flood_threshold_stage: null, flooded: false },
       { source: 'koppa_ridge_bypass', target: 'svyasa_campus', travel_time_min: 15, flood_threshold_stage: null, flooded: false },
       { source: 'jigani_bus_stand', target: 'svyasa_campus', travel_time_min: 11, flood_threshold_stage: 2, flooded: false },
       { source: 'jigani_bus_stand', target: 'jigani_apc_circle', travel_time_min: 5, flood_threshold_stage: 3, flooded: false },
@@ -420,10 +421,17 @@
 
     function initMap() {
       map = L.map('watershed-map', { zoomControl: true }).setView([12.7701, 77.6337], 12);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
+
+      const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19
-      }).addTo(map);
+      });
+
+      osmLayer.on('tileload', (event) => {
+        event.tile.style.filter = 'brightness(0.62) contrast(1.15) saturate(0.8) hue-rotate(180deg) invert(1)';
+      });
+
+      osmLayer.addTo(map);
 
       edgeLayerGroup = L.layerGroup().addTo(map);
       nodeLayerGroup = L.layerGroup().addTo(map);
