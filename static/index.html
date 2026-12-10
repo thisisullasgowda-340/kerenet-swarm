@@ -3,9 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KereNet Swarm — Disaster-Logistics Command Center</title>
+  <title>KereNet Swarm — Autonomous Emergency Response &amp; Supply Chain Logistics Swarm</title>
 
-  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -28,7 +27,6 @@
     };
   </script>
 
-  <!-- Leaflet.js via CDN -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -38,8 +36,6 @@
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     crossorigin=""
   ></script>
-
-  <!-- Chart.js via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 
   <style>
@@ -71,7 +67,6 @@
 </head>
 <body class="min-h-screen bg-obsidian text-ink antialiased selection:bg-cyanAccent selection:text-obsidian">
 
-  <!-- Top Command Header -->
   <header class="border-b border-slate-700 bg-panel px-4 py-3 lg:px-6">
     <div class="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -81,7 +76,7 @@
             KERENET SWARM <span class="text-cyanAccent">// S-VYASA WATERSHED</span>
           </h1>
           <p class="text-xs font-medium text-muted">
-            Cascading Tank-Breach &amp; Fair Relief Logistics Telemetry
+            Autonomous Emergency Response &amp; Supply Chain Logistics Swarm
           </p>
         </div>
       </div>
@@ -107,15 +102,13 @@
     </div>
   </header>
 
-  <!-- Main 3-Column Command Workspace -->
   <main class="mx-auto grid max-w-[1680px] grid-cols-1 gap-4 p-4 lg:grid-cols-12 lg:p-6">
 
-    <!-- LEFT PANEL: Domino Cascade Control & Golden Hour Alert -->
+    <!-- LEFT PANEL -->
     <section
       aria-label="Domino Cascade Control and Golden Hour Alert"
       class="flex flex-col gap-4 lg:col-span-3"
     >
-      <!-- Stage Selector Card -->
       <div class="rounded-xl border border-slate-700 bg-panel p-4 shadow-lg">
         <div class="mb-3 flex items-center justify-between">
           <h2 class="text-sm font-extrabold uppercase tracking-wider text-cyanAccent">
@@ -127,39 +120,19 @@
         </div>
 
         <div id="stage-buttons" class="flex flex-col gap-2" role="group" aria-label="Flood cascade stages">
-          <button
-            type="button"
-            data-stage="0"
-            class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-cyanAccent focus:outline-none focus:ring-2 focus:ring-cyanAccent"
-          >
+          <button type="button" data-stage="0" class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-cyanAccent focus:outline-none focus:ring-2 focus:ring-cyanAccent">
             Stage 0: Normal
           </button>
-          <button
-            type="button"
-            data-stage="1"
-            class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
-          >
+          <button type="button" data-stage="1" class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
             Stage 1 (T+0m): Ragihalli Breach
           </button>
-          <button
-            type="button"
-            data-stage="2"
-            class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
-          >
+          <button type="button" data-stage="2" class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
             Stage 2 (T+18m): S-VYASA Cutoff
           </button>
-          <button
-            type="button"
-            data-stage="3"
-            class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-400"
-          >
+          <button type="button" data-stage="3" class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-400">
             Stage 3 (T+34m): APC Circle Gridlock
           </button>
-          <button
-            type="button"
-            data-stage="4"
-            class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-400"
-          >
+          <button type="button" data-stage="4" class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-400">
             Stage 4 (T+52m): Anekal Hwy Severed
           </button>
         </div>
@@ -169,13 +142,12 @@
         </p>
       </div>
 
-      <!-- Mid-Transit Flood Surge Action -->
       <div class="rounded-xl border border-slate-700 bg-panel p-4 shadow-lg">
         <h2 class="mb-2 text-sm font-extrabold uppercase tracking-wider text-amber-300">
           2. Fleet Reroute Telemetry
         </h2>
         <p class="mb-3 text-xs leading-relaxed text-muted">
-          Dispatches 2 Relief Trucks &amp; 2 Trauma Ambulances. Diverts vehicles from flooded crimson roads onto green <span class="font-semibold text-emerald-300">Koppa Ridge Bypass</span> routes.
+          Dispatches Relief Trucks &amp; Trauma Ambulances. Diverts vehicles from flooded crimson roads onto green <span class="font-semibold text-emerald-300">Koppa Ridge Bypass</span> routes.
         </p>
 
         <button
@@ -193,12 +165,9 @@
           </span>
         </div>
 
-        <ul id="fleet-status-list" aria-live="polite" class="mt-3 space-y-2 text-xs">
-          <!-- Populated dynamically -->
-        </ul>
+        <ul id="fleet-status-list" aria-live="polite" class="mt-3 space-y-2 text-xs"></ul>
       </div>
 
-      <!-- Golden Hour Trap Warning Banner -->
       <aside
         id="golden-hour-banner"
         aria-live="assertive"
@@ -218,12 +187,11 @@
       </aside>
     </section>
 
-    <!-- CENTER PANEL: Interactive Geo-Map + Downhill Elevation Profile -->
+    <!-- CENTER PANEL -->
     <section
       aria-label="Interactive Geo-Map and Downhill Elevation Profile"
       class="flex flex-col gap-4 lg:col-span-5"
     >
-      <!-- Leaflet Map Card -->
       <div class="rounded-xl border border-slate-700 bg-panel p-4 shadow-lg">
         <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-extrabold uppercase tracking-wider text-cyanAccent">
@@ -249,13 +217,9 @@
           aria-label="Interactive watershed map centered on S-VYASA and Jigani APC Circle"
         ></div>
 
-        <!-- Live Shelter Fulfillment Strip -->
-        <div id="shelter-fulfillment-grid" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="shelter-fulfillment-grid" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
       </div>
 
-      <!-- Downhill Elevation Profile Chart -->
       <div class="rounded-xl border border-slate-700 bg-panel p-4 shadow-lg">
         <div class="mb-2 flex items-center justify-between">
           <h2 class="text-sm font-extrabold uppercase tracking-wider text-cyanAccent">
@@ -269,12 +233,11 @@
       </div>
     </section>
 
-    <!-- RIGHT PANEL: Leximin Fairness Proof & AI Commander Console -->
+    <!-- RIGHT PANEL -->
     <section
       aria-label="Leximin Fairness Proof and AI Commander Console"
       class="flex flex-col gap-4 lg:col-span-4"
     >
-      <!-- Side-by-Side Benchmark Scorecard -->
       <div class="rounded-xl border border-slate-700 bg-panel p-4 shadow-lg">
         <div class="mb-3 flex items-center justify-between">
           <h2 class="text-sm font-extrabold uppercase tracking-wider text-cyanAccent">
@@ -294,14 +257,11 @@
                 <th class="py-2 pl-2 font-bold text-amber-300">Greedy Nearest-First</th>
               </tr>
             </thead>
-            <tbody id="scorecard-body" class="divide-y divide-slate-800 font-mono">
-              <!-- Populated dynamically -->
-            </tbody>
+            <tbody id="scorecard-body" class="divide-y divide-slate-800 font-mono"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Gemini AI Commander Console -->
       <div class="flex flex-1 flex-col rounded-xl border border-slate-700 bg-panel p-4 shadow-lg">
         <div class="mb-2 flex items-center justify-between">
           <h2 class="text-sm font-extrabold uppercase tracking-wider text-cyanAccent">
@@ -312,7 +272,6 @@
           </span>
         </div>
 
-        <!-- 3 Quick-Test Chips -->
         <div class="mb-3 flex flex-col gap-1.5" aria-label="Quick command test chips">
           <button
             type="button"
@@ -366,6 +325,39 @@
       </div>
     </section>
   </main>
+
+  <section
+    id="swarm-agents-panel"
+    aria-label="Specialised AI Agent Swarm Coordination"
+    class="mx-auto mb-6 max-w-[1680px] px-4 lg:px-6"
+  >
+    <div class="rounded-xl border border-slate-700 bg-panel p-4 shadow-lg">
+      <div class="mb-2 flex items-center justify-between">
+        <h2 class="text-sm font-extrabold uppercase tracking-wider text-cyanAccent">
+          7. Specialised AI Agent Swarm (Weather, Local Supplies, Safe Routes &amp; Relief Orders)
+        </h2>
+        <span class="font-mono text-xs text-emerald-300">Leximin (HiGHS) + Gemini 2.5 Flash</span>
+      </div>
+      <div id="swarm-agents-grid" class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+        <div class="rounded-lg border border-slate-700 bg-obsidian p-2.5">
+          <div class="font-bold text-white">WeatherAndVehicleMonitorAgent</div>
+          <div class="mt-1 text-muted">Monitors Stage 0-Stage 4 (T+0m-T+52m) &amp; vehicle locations.</div>
+        </div>
+        <div class="rounded-lg border border-slate-700 bg-obsidian p-2.5">
+          <div class="font-bold text-white">SupplyAndLocalInventoryAgent</div>
+          <div class="mt-1 text-muted">Identifies available supplies &amp; local supplies at depots.</div>
+        </div>
+        <div class="rounded-lg border border-slate-700 bg-obsidian p-2.5">
+          <div class="font-bold text-white">SafeDeliveryRouteAgent</div>
+          <div class="mt-1 text-muted">Safe delivery routes via NetworkX &amp; Koppa Ridge Bypass (928m).</div>
+        </div>
+        <div class="rounded-lg border border-slate-700 bg-obsidian p-2.5">
+          <div class="font-bold text-white">ReliefOrderSwarmCoordinatorAgent</div>
+          <div class="mt-1 text-muted">Coordinates relief orders via Two-Pass Leximin &amp; Gemini 2.5 Flash.</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <script>
     const FALLBACK_NODES = [
@@ -424,7 +416,6 @@
         preferCanvas: true
       }).setView([12.7701, 77.6337], 12);
 
-      // Local zero-dependency geospatial grid & contour layer (no external tile servers or API keys)
       const LocalWatershedGridLayer = L.GridLayer.extend({
         createTile: function (coords) {
           const tile = document.createElement('canvas');
@@ -472,16 +463,10 @@
 
     function initElevationChart() {
       const ctx = document.getElementById('elevation-chart').getContext('2d');
-      const orderedLabels = [
-        'Ragihalli (965m)',
-        'Vivekananda Rd (920m)',
-        'APC Circle (905m)',
-        'Jigani Tank (896m)'
-      ];
       elevationChart = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: orderedLabels,
+          labels: ['Ragihalli (965m)', 'Vivekananda Rd (920m)', 'APC Circle (905m)', 'Jigani Tank (896m)'],
           datasets: [{
             label: 'Elevation (m MSL)',
             data: [965, 920, 905, 896],
@@ -502,12 +487,7 @@
           },
           scales: {
             x: { ticks: { color: '#cbd5e1', font: { size: 11 } }, grid: { color: '#1e293b' } },
-            y: {
-              min: 885,
-              max: 985,
-              ticks: { color: '#cbd5e1', font: { size: 11 } },
-              grid: { color: '#1e293b' }
-            }
+            y: { min: 885, max: 985, ticks: { color: '#cbd5e1', font: { size: 11 } }, grid: { color: '#1e293b' } }
           }
         }
       });
@@ -516,22 +496,10 @@
     function updateElevationChart(nodes) {
       if (!elevationChart) return;
       const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
-      const ids = [
-        'ragihalli_catchment',
-        'kallubalu_vivekananda_turn',
-        'jigani_apc_circle',
-        'jigani_tank_anekal_culvert'
-      ];
-      const labels = ids.map(id => {
-        const n = byId[id];
-        return n ? `${n.label.split(' ')[0]} (${n.elevation_m}m)` : id;
-      });
-      const vals = ids.map(id => (byId[id] ? byId[id].elevation_m : 900));
-      const pointColors = ids.map(id => (byId[id]?.flooded ? '#ef4444' : '#38bdf8'));
-
-      elevationChart.data.labels = labels;
-      elevationChart.data.datasets[0].data = vals;
-      elevationChart.data.datasets[0].pointBackgroundColor = pointColors;
+      const ids = ['ragihalli_catchment', 'kallubalu_vivekananda_turn', 'jigani_apc_circle', 'jigani_tank_anekal_culvert'];
+      elevationChart.data.labels = ids.map(id => byId[id] ? `${byId[id].label.split(' ')[0]} (${byId[id].elevation_m}m)` : id);
+      elevationChart.data.datasets[0].data = ids.map(id => (byId[id] ? byId[id].elevation_m : 900));
+      elevationChart.data.datasets[0].pointBackgroundColor = ids.map(id => (byId[id]?.flooded ? '#ef4444' : '#38bdf8'));
       elevationChart.update();
     }
 
@@ -573,9 +541,7 @@
 
       const allocByNode = {};
       if (allocData?.leximin_allocations) {
-        allocData.leximin_allocations.forEach(a => {
-          allocByNode[a.node_id] = a;
-        });
+        allocData.leximin_allocations.forEach(a => { allocByNode[a.node_id] = a; });
       }
 
       nodes.forEach(node => {
@@ -588,7 +554,6 @@
           opacity: 1,
           fillOpacity: 0.95
         });
-
         const sh = allocByNode[node.id];
         const extraInfo = sh ? `<br/>Shelter Fulfillment: <strong>${sh.fulfillment_pct}%</strong>` : '';
         marker
@@ -636,7 +601,6 @@
       const grdAbandoned = (comparison.greedy_allocations || []).filter(s => s.fulfillment_pct < 15).length;
       const lexGini = comparison.leximin_gini_index ?? 0;
       const grdGini = comparison.greedy_gini_index ?? 0;
-
       const totalDemand = (comparison.leximin_allocations || []).reduce((acc, s) => acc + (s.demand || 0), 0) || 1;
       const lexCompletion = Math.min(100, ((comparison.leximin_total_delivered || 0) / totalDemand) * 100);
       const grdCompletion = Math.min(100, ((comparison.greedy_total_delivered || 0) / totalDemand) * 100);
@@ -663,6 +627,18 @@
           <td class="py-2 pl-2 font-bold text-amber-300">${grdCompletion.toFixed(1)}%</td>
         </tr>
       `;
+    }
+
+    function renderSwarmAgents(swarmCoord) {
+      const agents = swarmCoord?.specialised_ai_agents;
+      if (!Array.isArray(agents) || agents.length === 0) return;
+      const grid = document.getElementById('swarm-agents-grid');
+      grid.innerHTML = agents.map(a => `
+        <div class="rounded-lg border border-slate-700 bg-obsidian p-2.5">
+          <div class="font-bold text-white">${a.agent}</div>
+          <div class="mt-1 text-muted">${a.role}</div>
+        </div>
+      `).join('');
     }
 
     function animateFloodSurge(rerouteReport) {
@@ -763,12 +739,18 @@
           if (stateData.golden_hour?.summary) {
             document.getElementById('golden-hour-summary').textContent = stateData.golden_hour.summary;
           }
+          if (stateData.swarm_coordination) {
+            renderSwarmAgents(stateData.swarm_coordination);
+          }
         }
 
         let simData = null;
         if (simRes.ok) {
           simData = await simRes.json();
           renderScorecard(simData.comparison);
+          if (simData.swarm_coordination) {
+            renderSwarmAgents(simData.swarm_coordination);
+          }
           if (simData.reroute?.total_replan_latency_ms !== undefined) {
             document.getElementById('replan-latency-readout').textContent =
               `${Number(simData.reroute.total_replan_latency_ms).toFixed(2)} ms`;
@@ -789,7 +771,7 @@
         const res = await fetch('/api/commander', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ command: commandText, stage: currentStage, vehicle_id: 'AMB-01' })
+          body: JSON.stringify({ command: commandText, stage: currentStage, vehicle_id: 'AMB-TRAUMA-01' })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
@@ -848,6 +830,7 @@
           });
           const data = res.ok ? await res.json() : null;
           if (data?.comparison) renderScorecard(data.comparison);
+          if (data?.swarm_coordination) renderSwarmAgents(data.swarm_coordination);
           animateFloodSurge(data?.reroute);
         } catch (_err) {
           animateFloodSurge(null);
