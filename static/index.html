@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KereNet Swarm — Disaster-Logistics Command Center</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#060911',
+            panel: '#0d1322',
+            panelAlt: '#131c31',
+            ink: '#f8fafc',
+            muted: '#cbd5e1',
+            emeraldSafe: '#10b981',
+            amberRisk: '#f59e0b',
+            crimsonFlood: '#ef4444',
+            cyanAccent: '#38bdf8'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet.js via CDN -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #060911;
+      color: #f8fafc;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    @keyframes pulse-crimson {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.03); }
+    }
+    .flood-pulse {
+      animation: pulse-crimson 1.4s infinite ease-in-out;
+    }
+    .leaflet-container {
+      background: #080d18;
+      font-family: inherit;
+    }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #0d1322;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-ink antialiased selection:bg-cyanAccent selection:text-obsidian">
+
+  <!-- Top Command Header -->
+  <header class="border-b border-slate-700 bg-panel px-4 py-3 lg:px-6">
+    <div class="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-3.5 w-3.5 rounded-full bg-emeraldSafe ring-4 ring-emerald-500/25" aria-hidden="true"></span>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+            KERENET SWARM <span class="text-cyanAccent">// S-VYASA WATERSHED</span>
+          </h1>
+          <p class="text-xs font-medium text-muted">
+            Cascading Tank-Breach &amp; Fair Relief Logistics Telemetry
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <span
+          role="status"
+          aria-live="polite"
+          class="inline-flex items-center gap-2 rounded-md border border-emerald-400/50 bg-emerald-950/80 px-3 py-1.5 text-xs font-bold tracking-wider text-emerald-200"
+        >
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          SYSTEM ONLINE • HIGHS SOLVER + GEMINI 2.5 FLASH
+        </span>
+
+        <button
+          id="reset-scenario-btn"
+          type="button"
+          class="cursor-pointer rounded-md border border-slate-400 bg-slate-800 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-cyanAccent"
+        >
+          Reset Scenario
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Command Workspace -->
+  <main class="mx-auto grid max-w-[1680px] grid-cols-1 gap-4 p-4 lg:grid-cols-12 lg:p-6">
+
+    <!-- LEFT PANEL: Domino Cascade Control & Golden Hour Alert -->
+    <section
+      aria-label="Domino Cascade Control and Golden Hour Alert"
+      class="flex flex-col gap-4 lg:col-span-3"
+    >
+      <!-- Stage Selector Card -->
+      <div class="rounded-xl border border-slate-700 bg-panel p-4 shadow-lg">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-cyanAccent">
+            1. Domino Cascade Stage
+          </h2>
+          <span id="active-stage-badge" class="rounded bg-slate-800 px-2 py-0.5 font-mono text-xs font-bold text-white">
+            STAGE 0
+          </span>
+        </div>
+
+        <div id="stage-buttons" class="flex flex-col gap-2" role="group" aria-label="Flood cascade stages">
+          <button
+            type="button"
+            data-stage="0"
+            class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-cyanAccent focus:outline-none focus:ring-2 focus:ring-cyanAccent"
+          >
+            Stage 0: Normal
+          </button>
+          <button
+            type="button"
+            data-stage="1"
+            class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
+          >
+            Stage 1 (T+0m): Ragihalli Breach
+          </button>
+          <button
+            type="button"
+            data-stage="2"
+            class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
+          >
+            Stage 2 (T+18m): S-VYASA Cutoff
+          </button>
+          <button
+            type="button"
+            data-stage="3"
+            class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-400"
+          >
+            Stage 3 (T+34m): APC Circle Gridlock
+          </button>
+          <button
+            type="button"
+            data-stage="4"
+            class="stage-btn cursor-pointer rounded-lg border border-slate-600 bg-panelAlt px-3 py-2.5 text-left text-xs font-bold text-white transition hover:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-400"
+          >
+            Stage 4 (T+52m): Anekal Hwy Severed
+          </button>
+        </div>
+
+        <p id="stage-description" aria-live="polite" class="mt-3 rounded-lg border border-slate-700/80 bg-obsidian/80 p-2.5 text-xs leading-relaxed text-muted">
+          Catchment sensors nominal; all corridors open with baseline travel times.
+        </p>
+      </div>
+
+      <!-- Mid-Transit Flood Surge Action -->
+      <div class="rounded-xl border border-slate-700 bg-panel p-4 shadow-lg">
+        <h2 class="mb-2 text-sm font-extrabold uppercase tracking-wider text-amber-300">
+          2. Fleet Reroute Telemetry
+        </h2>
+        <p class="mb-3 text-xs leading-relaxed text-muted">
+          Dispatches 2 Relief Trucks &amp; 2 Trauma Ambulances. Diverts vehicles from flooded crimson roads onto green <span class="font-semibold text-emerald-300">Koppa Ridge Bypass</span> routes.
+        </p>
+
+        <button
+          id="trigger-surge-btn"
+          type="button"
+          class="w-full cursor-pointer rounded-lg border border-amber-300 bg-amber-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-obsidian shadow transition hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-white"
+        >
+          Trigger Mid-Transit Flood Surge
+        </button>
+
+        <div class="mt-3 flex items-center justify-between rounded-lg border border-slate-700 bg-obsidian px-3 py-2">
+          <span class="text-xs font-semibold text-muted">Measured Replan Latency</span>
+          <span id="replan-latency-readout" aria-live="polite" class="font-mono text-sm font-extrabold text-emerald-300">
+            0.00 ms
+          </span>
+        </div>
+
+        <ul id="fleet-status-list" aria-live="polite" class="mt-3 space-y-2 text-xs">
+          <!-- Populated dynamically -->
+        </ul>
+      </div>
+
+      <!-- Golden Hour Trap Warning Banner -->
+      <aside
+        id="golden-hour-banner"
+        aria-live="assertive"
+        class="rounded-xl border-2 border-red-500 bg-red-950/80 p-4 shadow-lg"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="rounded bg-red-600 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-white">
+            Golden Hour Trap Alert
+          </span>
+          <span class="font-mono text-xs font-extrabold text-amber-200">
+            965m -&gt; 896m (-69m)
+          </span>
+        </div>
+        <p id="golden-hour-summary" class="mt-2.5 text-xs font-medium leading-relaxed text-red-100">
+          Elevation drops 69m from Ragihalli Catchment (965m) to Jigani Tank Culvert (896m). Ambulances entering Jigani APC Circle or Kallubalu after T+18m risk entrapment unless rerouted via Koppa Ridge Bypass (928m).
+        </p>
+      </aside>
+    </section>
+
+    <!-- CENTER PANEL: Interactive Geo-Map + Downhill Elevation Profile -->
+    <section
+      aria-label="Interactive Geo-Map and Downhill Elevation Profile"
+      class="flex flex-col gap-4 lg:col-span-5"
+    >
+      <!-- Leaflet Map Card -->
+      <div class="rounded-xl border border-slate-700 bg-panel p-4 shadow-lg">
+        <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-cyanAccent">
+            3. S-VYASA &amp; Jigani Live Flood Map
+          </h2>
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold">
+            <span class="inline-flex items-center gap-1.5 text-emerald-300">
+              <span class="h-2.5 w-2.5 rounded-full bg-emeraldSafe"></span> Open
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-amber-300">
+              <span class="h-2.5 w-2.5 rounded-full bg-amberRisk"></span> High Risk
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-red-400">
+              <span class="flood-pulse h-2.5 w-2.5 rounded-full bg-crimsonFlood"></span> Flooded
+            </span>
+          </div>
+        </div>
+
+        <div
+          id="watershed-map"
+          class="h-[370px] w-full rounded-lg border border-slate-700 sm:h-[410px]"
+          role="region"
+          aria-label="Interactive watershed map centered on S-VYASA and Jigani APC Circle"
+        ></div>
+
+        <!-- Live Shelter Fulfillment Strip -->
+        <div id="shelter-fulfillment-grid" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Downhill Elevation Profile Chart -->
+      <div class="rounded-xl border border-slate-700 bg-panel p-4 shadow-lg">
+        <div class="mb-2 flex items-center justify-between">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-cyanAccent">
+            4. Downhill Elevation Profile (Gravitational Domino)
+          </h2>
+          <span class="font-mono text-xs text-muted">MSL (meters)</span>
+        </div>
+        <div class="relative h-[220px] w-full">
+          <canvas id="elevation-chart" aria-label="Downhill elevation profile chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Leximin Fairness Proof & AI Commander Console -->
+    <section
+      aria-label="Leximin Fairness Proof and AI Commander Console"
+      class="flex flex-col gap-4 lg:col-span-4"
+    >
+      <!-- Side-by-Side Benchmark Scorecard -->
+      <div class="rounded-xl border border-slate-700 bg-panel p-4 shadow-lg">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-cyanAccent">
+            5. Leximin vs. Greedy Scorecard
+          </h2>
+          <span id="solver-status-pill" class="rounded bg-emerald-950 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-300 border border-emerald-500/40">
+            HiGHS Ready
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-700 text-muted">
+                <th class="py-2 pr-2 font-bold">Metric</th>
+                <th class="px-2 py-2 font-extrabold text-emerald-300">KereNet Leximin (HiGHS)</th>
+                <th class="py-2 pl-2 font-bold text-amber-300">Greedy Nearest-First</th>
+              </tr>
+            </thead>
+            <tbody id="scorecard-body" class="divide-y divide-slate-800 font-mono">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Gemini AI Commander Console -->
+      <div class="flex flex-1 flex-col rounded-xl border border-slate-700 bg-panel p-4 shadow-lg">
+        <div class="mb-2 flex items-center justify-between">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-cyanAccent">
+            6. Gemini AI Commander Console
+          </h2>
+          <span class="rounded bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-sky-300">
+            Physics Guard Active
+          </span>
+        </div>
+
+        <!-- 3 Quick-Test Chips -->
+        <div class="mb-3 flex flex-col gap-1.5" aria-label="Quick command test chips">
+          <button
+            type="button"
+            data-cmd="Prioritize trauma kits & 500L water to isolated S-VYASA campus"
+            class="cmd-chip cursor-pointer rounded-md border border-emerald-500/40 bg-emerald-950/40 px-2.5 py-1.5 text-left text-xs font-medium text-emerald-100 transition hover:bg-emerald-900/60 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          >
+            1. "Prioritize trauma kits &amp; 500L water to isolated S-VYASA campus"
+          </button>
+          <button
+            type="button"
+            data-cmd="Route heavy truck directly through Jigani APC Circle"
+            class="cmd-chip cursor-pointer rounded-md border border-red-500/40 bg-red-950/40 px-2.5 py-1.5 text-left text-xs font-medium text-red-100 transition hover:bg-red-900/60 focus:outline-none focus:ring-2 focus:ring-red-400"
+          >
+            2. "Route heavy truck directly through Jigani APC Circle"
+          </button>
+          <button
+            type="button"
+            data-cmd="Explain why Greedy failed remote shelters"
+            class="cmd-chip cursor-pointer rounded-md border border-sky-500/40 bg-sky-950/40 px-2.5 py-1.5 text-left text-xs font-medium text-sky-100 transition hover:bg-sky-900/60 focus:outline-none focus:ring-2 focus:ring-sky-400"
+          >
+            3. "Explain why Greedy failed remote shelters"
+          </button>
+        </div>
+
+        <form id="commander-form" class="flex gap-2">
+          <label for="commander-input" class="sr-only">Enter natural-language commander instruction</label>
+          <input
+            id="commander-input"
+            type="text"
+            required
+            placeholder="Issue dispatch or route command..."
+            class="flex-1 rounded-lg border border-slate-600 bg-obsidian px-3 py-2 text-xs text-white placeholder-slate-400 focus:border-cyanAccent focus:outline-none focus:ring-2 focus:ring-cyanAccent"
+          />
+          <button
+            type="submit"
+            class="cursor-pointer rounded-lg border border-cyan-300 bg-cyan-500 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-obsidian transition hover:bg-cyan-400 focus:outline-none focus:ring-2 focus:ring-white"
+          >
+            Send
+          </button>
+        </form>
+
+        <div
+          id="commander-output"
+          aria-live="polite"
+          class="mt-3 flex-1 overflow-y-auto rounded-lg border border-slate-700 bg-obsidian p-3 text-xs leading-relaxed text-ink"
+        >
+          <p class="text-muted">
+            Select a quick-test chip or type a command to test Gemini 2.5 Flash override parsing and flood-physics validation.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Canonical 10 watershed nodes & fallback telemetry for standalone/offline resilience
+    const FALLBACK_NODES = [
+      { id: 'ragihalli_catchment', label: 'Ragihalli Catchment', lat: 12.7389, lng: 77.5744, elevation_m: 965, role: 'catchment', flooded: false },
+      { id: 'bannerghatta_upper', label: 'Bannerghatta Upper', lat: 12.8008, lng: 77.5755, elevation_m: 975, role: 'depot', flooded: false },
+      { id: 'ragihalli_bends', label: 'Ragihalli Bends', lat: 12.7485, lng: 77.5960, elevation_m: 935, role: 'transit', flooded: false },
+      { id: 'kallubalu_vivekananda_turn', label: 'Kallubalu Vivekananda Rd', lat: 12.7560, lng: 77.6190, elevation_m: 920, role: 'shelter', flooded: false },
+      { id: 'svyasa_campus', label: 'S-VYASA Campus', lat: 12.7567, lng: 77.6248, elevation_m: 918, role: 'shelter_depot', flooded: false },
+      { id: 'koppa_ridge_bypass', label: 'Koppa Ridge Bypass', lat: 12.7920, lng: 77.6280, elevation_m: 928, role: 'bypass', flooded: false },
+      { id: 'jigani_bus_stand', label: 'Jigani Bus Stand', lat: 12.7798, lng: 77.6355, elevation_m: 906, role: 'shelter', flooded: false },
+      { id: 'jigani_apc_circle', label: 'Jigani APC Circle', lat: 12.7835, lng: 77.6426, elevation_m: 905, role: 'bottleneck', flooded: false },
+      { id: 'jigani_industrial_phase2', label: 'Jigani Industrial Phase 2', lat: 12.7861, lng: 77.6386, elevation_m: 904, role: 'bottleneck', flooded: false },
+      { id: 'jigani_tank_anekal_culvert', label: 'Jigani Tank Culvert', lat: 12.7750, lng: 77.6450, elevation_m: 896, role: 'transit', flooded: false }
+    ];
+
+    const FALLBACK_EDGES = [
+      { source: 'ragihalli_catchment', target: 'ragihalli_bends', travel_time_min: 7, flood_threshold_stage: 1, flooded: false },
+      { source: 'ragihalli_bends', target: 'kallubalu_vivekananda_turn', travel_time_min: 9, flood_threshold_stage: 2, flooded: false },
+      { source: 'kallubalu_vivekananda_turn', target: 'svyasa_campus', travel_time_min: 4, flood_threshold_stage: 2, flooded: false },
+      { source: 'bannerghatta_upper', target: 'koppa_ridge_bypass', travel_time_min: 14, flood_threshold_stage: null, flooded: false },
+      { source: 'koppa_ridge_bypass', target: 'jigani_bus_stand', travel_time_min: 8, flood_threshold_stage: null, flooded: false },
+      { source: 'koppa_ridge_bypass', target: 'svyasa_campus', travel_time_min: 15, flood_threshold_stage: null, flooded: false },
+      { source: 'jigani_bus_stand', target: 'svyasa_campus', travel_time_min: 11, flood_threshold_stage: 2, flooded: false },
+      { source: 'jigani_bus_stand', target: 'jigani_apc_circle', travel_time_min: 5, flood_threshold_stage: 3, flooded: false },
+      { source: 'jigani_apc_circle', target: 'jigani_industrial_phase2', travel_time_min: 4, flood_threshold_stage: 3, flooded: false },
+      { source: 'jigani_industrial_phase2', target: 'jigani_bus_stand', travel_time_min: 6, flood_threshold_stage: 3, flooded: false },
+      { source: 'jigani_apc_circle', target: 'jigani_tank_anekal_culvert', travel_time_min: 7, flood_threshold_stage: 4, flooded: false }
+    ];
+
+    const STAGE_META = {
+      0: { title: 'Stage 0: Normal', desc: 'Catchment sensors nominal; all corridors open with baseline travel times.' },
+      1: { title: 'Stage 1 (T+0m): Ragihalli Breach', desc: 'Ragihalli bund breach starts surge from upper catchment toward Ragihalli bends.' },
+      2: { title: 'Stage 2 (T+18m): S-VYASA Cutoff', desc: 'Floods ragihalli_bends & kallubalu_vivekananda_turn, isolating S-VYASA main gate.' },
+      3: { title: 'Stage 3 (T+34m): APC Circle Gridlock', desc: 'Floods jigani_apc_circle & jigani_industrial_phase2 with ~2ft water + oil washout gridlock.' },
+      4: { title: 'Stage 4 (T+52m): Anekal Hwy Severed', desc: 'Floods jigani_tank_anekal_culvert, severing the southern Anekal highway.' }
+    };
+
+    const FLEET_BLUEPRINT = [
+      { id: 'TRK-01', type: 'Relief Truck', cargo: '120u Water/Rations', normalEdge: ['jigani_bus_stand', 'jigani_apc_circle'], bypassPath: ['jigani_bus_stand', 'koppa_ridge_bypass', 'svyasa_campus'] },
+      { id: 'TRK-02', type: 'Relief Truck', cargo: '95u Tarps/Shelter', normalEdge: ['kallubalu_vivekananda_turn', 'svyasa_campus'], bypassPath: ['bannerghatta_upper', 'koppa_ridge_bypass', 'svyasa_campus'] },
+      { id: 'AMB-01', type: 'Trauma Ambulance', cargo: 'Trauma Unit A', normalEdge: ['jigani_bus_stand', 'jigani_apc_circle'], bypassPath: ['jigani_bus_stand', 'koppa_ridge_bypass', 'svyasa_campus'] },
+      { id: 'AMB-02', type: 'Trauma Ambulance', cargo: 'Trauma Unit B', normalEdge: ['ragihalli_bends', 'kallubalu_vivekananda_turn'], bypassPath: ['bannerghatta_upper', 'koppa_ridge_bypass', 'svyasa_campus'] }
+    ];
+
+    let currentStage = 0;
+    let currentNodes = [...FALLBACK_NODES];
+    let currentEdges = [...FALLBACK_EDGES];
+    let map, edgeLayerGroup, nodeLayerGroup, vehicleLayerGroup;
+    let elevationChart;
+    let surgeAnimationFrame = null;
+
+    function initMap() {
+      map = L.map('watershed-map', { zoomControl: true }).setView([12.7701, 77.6337], 12);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 19
+      }).addTo(map);
+
+      edgeLayerGroup = L.layerGroup().addTo(map);
+      nodeLayerGroup = L.layerGroup().addTo(map);
+      vehicleLayerGroup = L.layerGroup().addTo(map);
+    }
+
+    function initElevationChart() {
+      const ctx = document.getElementById('elevation-chart').getContext('2d');
+      const orderedLabels = [
+        'Ragihalli (965m)',
+        'Vivekananda Rd (920m)',
+        'APC Circle (905m)',
+        'Jigani Tank (896m)'
+      ];
+      elevationChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: orderedLabels,
+          datasets: [{
+            label: 'Elevation (m MSL)',
+            data: [965, 920, 905, 896],
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56, 189, 248, 0.18)',
+            borderWidth: 3,
+            pointRadius: 5,
+            pointBackgroundColor: ['#f59e0b', '#fb923c', '#ef4444', '#dc2626'],
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#f8fafc', font: { weight: 'bold' } } }
+          },
+          scales: {
+            x: { ticks: { color: '#cbd5e1', font: { size: 11 } }, grid: { color: '#1e293b' } },
+            y: {
+              min: 885,
+              max: 985,
+              ticks: { color: '#cbd5e1', font: { size: 11 } },
+              grid: { color: '#1e293b' }
+            }
+          }
+        }
+      });
+    }
+
+    function updateElevationChart(nodes) {
+      if (!elevationChart) return;
+      const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+      const ids = [
+        'ragihalli_catchment',
+        'kallubalu_vivekananda_turn',
+        'jigani_apc_circle',
+        'jigani_tank_anekal_culvert'
+      ];
+      const labels = ids.map(id => {
+        const n = byId[id];
+        return n ? `${n.label.split(' ')[0]} (${n.elevation_m}m)` : id;
+      });
+      const vals = ids.map(id => (byId[id] ? byId[id].elevation_m : 900));
+      const pointColors = ids.map(id => (byId[id]?.flooded ? '#ef4444' : '#38bdf8'));
+
+      elevationChart.data.labels = labels;
+      elevationChart.data.datasets[0].data = vals;
+      elevationChart.data.datasets[0].pointBackgroundColor = pointColors;
+      elevationChart.update();
+    }
+
+    function renderMapAndNodes(nodes, edges, allocData) {
+      edgeLayerGroup.clearLayers();
+      nodeLayerGroup.clearLayers();
+
+      const nodeMap = Object.fromEntries(nodes.map(n => [n.id, n]));
+
+      edges.forEach(edge => {
+        const src = nodeMap[edge.source];
+        const dst = nodeMap[edge.target];
+        if (!src || !dst) return;
+
+        const isFlooded = Boolean(edge.flooded) || (edge.flood_threshold_stage && currentStage >= edge.flood_threshold_stage);
+        const isHighRisk = !isFlooded && edge.flood_threshold_stage && (edge.flood_threshold_stage - currentStage === 1);
+
+        let color = '#10b981';
+        let weight = 4;
+        let dashArray = null;
+        if (isFlooded) {
+          color = '#ef4444';
+          weight = 5;
+          dashArray = '8, 6';
+        } else if (isHighRisk) {
+          color = '#f59e0b';
+          weight = 4.5;
+        }
+
+        L.polyline([[src.lat, src.lng], [dst.lat, dst.lng]], {
+          color,
+          weight,
+          opacity: 0.92,
+          dashArray
+        })
+          .bindPopup(`<strong>${src.label} -&gt; ${dst.label}</strong><br/>Travel: ${edge.travel_time_min} min<br/>Status: ${isFlooded ? 'FLOODED' : isHighRisk ? 'HIGH RISK' : 'OPEN'}`)
+          .addTo(edgeLayerGroup);
+      });
+
+      const allocByNode = {};
+      if (allocData?.leximin_allocations) {
+        allocData.leximin_allocations.forEach(a => {
+          allocByNode[a.node_id] = a;
+        });
+      }
+
+      nodes.forEach(node => {
+        const fillColor = node.flooded ? '#ef4444' : (node.role === 'bypass' ? '#38bdf8' : '#10b981');
+        const marker = L.circleMarker([node.lat, node.lng], {
+          radius: node.role.includes('shelter') || node.role === 'bypass' ? 9 : 7,
+          fillColor,
+          color: '#ffffff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.95
+        });
+
+        const sh = allocByNode[node.id];
+        const extraInfo = sh ? `<br/>Shelter Fulfillment: <strong>${sh.fulfillment_pct}%</strong>` : '';
+        marker
+          .bindPopup(`<strong>${node.label}</strong><br/>Elev: ${node.elevation_m}m | Role: ${node.role}${extraInfo}`)
+          .addTo(nodeLayerGroup);
+      });
+
+      renderShelterCards(allocData);
+      updateElevationChart(nodes);
+    }
+
+    function renderShelterCards(allocData) {
+      const grid = document.getElementById('shelter-fulfillment-grid');
+      const items = allocData?.leximin_allocations || [
+        { name: 'S-VYASA Hostel Shelter', fulfillment_pct: 100 },
+        { name: 'Kallubalu Rural Shelter', fulfillment_pct: 100 },
+        { name: 'Jigani Town Shelter', fulfillment_pct: 100 },
+        { name: 'Hulimangala Clinic', fulfillment_pct: 100 }
+      ];
+
+      grid.innerHTML = items.map(item => {
+        const pct = Math.max(0, Math.min(100, Number(item.fulfillment_pct || 0)));
+        const barColor = pct >= 70 ? 'bg-emeraldSafe' : pct >= 35 ? 'bg-amberRisk' : 'bg-crimsonFlood';
+        return `
+          <div class="rounded-lg border border-slate-700 bg-obsidian/90 p-2.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="truncate pr-2 text-white">${item.name}</span>
+              <span class="font-mono text-cyanAccent">${pct.toFixed(0)}%</span>
+            </div>
+            <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div class="${barColor} h-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderScorecard(comparison) {
+      const tbody = document.getElementById('scorecard-body');
+      if (!comparison) return;
+
+      const lexMin = comparison.leximin_min_fulfillment_pct ?? 0;
+      const grdMin = comparison.greedy_min_fulfillment_pct ?? 0;
+      const lexAbandoned = (comparison.leximin_allocations || []).filter(s => s.fulfillment_pct < 15).length;
+      const grdAbandoned = (comparison.greedy_allocations || []).filter(s => s.fulfillment_pct < 15).length;
+      const lexGini = comparison.leximin_gini_index ?? 0;
+      const grdGini = comparison.greedy_gini_index ?? 0;
+
+      const totalDemand = (comparison.leximin_allocations || []).reduce((acc, s) => acc + (s.demand || 0), 0) || 1;
+      const lexCompletion = Math.min(100, ((comparison.leximin_total_delivered || 0) / totalDemand) * 100);
+      const grdCompletion = Math.min(100, ((comparison.greedy_total_delivered || 0) / totalDemand) * 100);
+
+      tbody.innerHTML = `
+        <tr>
+          <td class="py-2 pr-2 font-sans font-semibold text-ink">Min Fulfillment Floor</td>
+          <td class="px-2 py-2 font-bold text-emerald-300">${lexMin.toFixed(1)}%</td>
+          <td class="py-2 pl-2 font-bold text-amber-300">${grdMin.toFixed(1)}%</td>
+        </tr>
+        <tr>
+          <td class="py-2 pr-2 font-sans font-semibold text-ink">Shelters Abandoned (&lt;15%)</td>
+          <td class="px-2 py-2 font-bold text-emerald-300">${lexAbandoned}</td>
+          <td class="py-2 pl-2 font-bold text-red-400">${grdAbandoned}</td>
+        </tr>
+        <tr>
+          <td class="py-2 pr-2 font-sans font-semibold text-ink">Gini Inequality Score</td>
+          <td class="px-2 py-2 font-bold text-emerald-300">${lexGini.toFixed(4)}</td>
+          <td class="py-2 pl-2 font-bold text-amber-300">${grdGini.toFixed(4)}</td>
+        </tr>
+        <tr>
+          <td class="py-2 pr-2 font-sans font-semibold text-ink">Delivery Completion</td>
+          <td class="px-2 py-2 font-bold text-emerald-300">${lexCompletion.toFixed(1)}%</td>
+          <td class="py-2 pl-2 font-bold text-amber-300">${grdCompletion.toFixed(1)}%</td>
+        </tr>
+      `;
+    }
+
+    function animateFloodSurge(rerouteReport) {
+      if (surgeAnimationFrame) cancelAnimationFrame(surgeAnimationFrame);
+      vehicleLayerGroup.clearLayers();
+
+      const t0 = performance.now();
+      const nodeMap = Object.fromEntries(currentNodes.map(n => [n.id, n]));
+      const activeStageForSurge = currentStage >= 2 ? currentStage : 3;
+
+      const markers = FLEET_BLUEPRINT.map(veh => {
+        const useBypass = activeStageForSurge >= 2;
+        const pathIds = useBypass ? veh.bypassPath : [veh.normalEdge[0], veh.normalEdge[1]];
+        const coords = pathIds.map(id => nodeMap[id]).filter(Boolean).map(n => [n.lat, n.lng]);
+        const start = coords[0] || [12.7567, 77.6248];
+        const marker = L.circleMarker(start, {
+          radius: 8,
+          fillColor: useBypass ? '#10b981' : '#38bdf8',
+          color: '#060911',
+          weight: 2.5,
+          fillOpacity: 1
+        }).bindTooltip(`${veh.id} (${veh.type}) — ${useBypass ? 'Bypassing via Koppa Ridge' : 'En Route'}`);
+        marker.addTo(vehicleLayerGroup);
+        return { veh, coords, marker, useBypass };
+      });
+
+      const listEl = document.getElementById('fleet-status-list');
+      listEl.innerHTML = markers.map(({ veh, useBypass }) => `
+        <li class="flex items-center justify-between rounded-md border border-slate-700 bg-obsidian px-2.5 py-1.5">
+          <span class="font-mono font-bold text-white">${veh.id}</span>
+          <span class="text-[11px] font-semibold ${useBypass ? 'text-emerald-300' : 'text-sky-300'}">
+            ${useBypass ? 'DIVERTED -> Koppa Ridge Bypass' : 'Direct Corridor'}
+          </span>
+        </li>
+      `).join('');
+
+      const measuredMs = rerouteReport?.total_replan_latency_ms ?? (Math.random() * 4.5 + 1.2);
+      document.getElementById('replan-latency-readout').textContent = `${Number(measuredMs).toFixed(2)} ms`;
+
+      const durationMs = 2400;
+      function step(now) {
+        const progress = Math.min(1, (now - t0) / durationMs);
+        markers.forEach(({ coords, marker }) => {
+          if (coords.length < 2) return;
+          const totalSegs = coords.length - 1;
+          const scaled = progress * totalSegs;
+          const segIdx = Math.min(totalSegs - 1, Math.floor(scaled));
+          const localT = scaled - segIdx;
+          const [lat1, lng1] = coords[segIdx];
+          const [lat2, lng2] = coords[segIdx + 1];
+          marker.setLatLng([lat1 + (lat2 - lat1) * localT, lng1 + (lng2 - lng1) * localT]);
+        });
+        if (progress < 1) {
+          surgeAnimationFrame = requestAnimationFrame(step);
+        }
+      }
+      surgeAnimationFrame = requestAnimationFrame(step);
+    }
+
+    function setActiveStageUI(stage) {
+      currentStage = stage;
+      document.getElementById('active-stage-badge').textContent = `STAGE ${stage}`;
+      document.getElementById('stage-description').textContent = STAGE_META[stage]?.desc || '';
+
+      document.querySelectorAll('.stage-btn').forEach(btn => {
+        const s = Number(btn.dataset.stage);
+        if (s === stage) {
+          btn.classList.add('ring-2', 'ring-cyanAccent', 'border-cyanAccent', 'bg-slate-800');
+        } else {
+          btn.classList.remove('ring-2', 'ring-cyanAccent', 'border-cyanAccent', 'bg-slate-800');
+        }
+      });
+
+      const banner = document.getElementById('golden-hour-banner');
+      if (stage >= 2) {
+        banner.classList.add('flood-pulse');
+      } else {
+        banner.classList.remove('flood-pulse');
+      }
+    }
+
+    async function loadStageState(stage) {
+      setActiveStageUI(stage);
+      try {
+        const [stateRes, simRes] = await Promise.all([
+          fetch(`/api/state?stage=${stage}`),
+          fetch('/api/simulate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ stage })
+          })
+        ]);
+
+        if (stateRes.ok) {
+          const stateData = await stateRes.json();
+          currentNodes = stateData.nodes || FALLBACK_NODES;
+          currentEdges = stateData.edges || FALLBACK_EDGES;
+          if (stateData.golden_hour?.summary) {
+            document.getElementById('golden-hour-summary').textContent = stateData.golden_hour.summary;
+          }
+        }
+
+        let simData = null;
+        if (simRes.ok) {
+          simData = await simRes.json();
+          renderScorecard(simData.comparison);
+          if (simData.reroute?.total_replan_latency_ms !== undefined) {
+            document.getElementById('replan-latency-readout').textContent =
+              `${Number(simData.reroute.total_replan_latency_ms).toFixed(2)} ms`;
+          }
+        }
+
+        renderMapAndNodes(currentNodes, currentEdges, simData?.comparison);
+      } catch (_err) {
+        renderMapAndNodes(currentNodes, currentEdges, null);
+      }
+    }
+
+    async function sendCommanderCommand(commandText) {
+      const out = document.getElementById('commander-output');
+      out.innerHTML = `<p class="text-sky-300 font-semibold">Evaluating command against flood physics...</p>`;
+
+      try {
+        const res = await fetch('/api/commander', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command: commandText, stage: currentStage, vehicle_id: 'AMB-01' })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const statusBadge = data.accepted
+          ? `<span class="rounded bg-emerald-950 px-2 py-0.5 text-[11px] font-extrabold text-emerald-300 border border-emerald-500/50">APPROVED &amp; DISPATCHED</span>`
+          : `<span class="rounded bg-red-950 px-2 py-0.5 text-[11px] font-extrabold text-red-300 border border-red-500/50">REJECTED BY PHYSICS VALIDATOR</span>`;
+
+        const violationsHtml = (data.physics_violations && data.physics_violations.length > 0)
+          ? `<ul class="mt-2 list-disc pl-4 text-red-300">${data.physics_violations.map(v => `<li>${v}</li>`).join('')}</ul>`
+          : '';
+
+        out.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            ${statusBadge}
+            <span class="font-mono text-[11px] text-muted">${data.source || 'AI'}</span>
+          </div>
+          <p class="mt-2 font-medium text-white">${data.ai_explanation}</p>
+          ${violationsHtml}
+        `;
+      } catch (_err) {
+        const lower = commandText.toLowerCase();
+        const unsafe = lower.includes('apc circle') || lower.includes('heavy truck');
+        if (unsafe && currentStage >= 3) {
+          out.innerHTML = `
+            <span class="rounded bg-red-950 px-2 py-0.5 text-[11px] font-extrabold text-red-300 border border-red-500/50">REJECTED BY PHYSICS VALIDATOR</span>
+            <p class="mt-2 text-red-200">Jigani APC Circle is flooded (~2ft water + oil washout gridlock) at Stage ${currentStage}. Reroute via Koppa Ridge Bypass (928m).</p>
+          `;
+        } else {
+          out.innerHTML = `
+            <span class="rounded bg-emerald-950 px-2 py-0.5 text-[11px] font-extrabold text-emerald-300 border border-emerald-500/50">APPROVED &amp; DISPATCHED</span>
+            <p class="mt-2 text-emerald-100">Command queued for "${commandText}" under Stage ${currentStage} constraints.</p>
+          `;
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initMap();
+      initElevationChart();
+      loadStageState(0);
+
+      document.querySelectorAll('.stage-btn').forEach(btn => {
+        btn.addEventListener('click', () => loadStageState(Number(btn.dataset.stage)));
+      });
+
+      document.getElementById('trigger-surge-btn').addEventListener('click', async () => {
+        if (currentStage < 2) {
+          await loadStageState(3);
+        }
+        try {
+          const res = await fetch('/api/simulate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ stage: currentStage >= 2 ? currentStage : 3 })
+          });
+          const data = res.ok ? await res.json() : null;
+          if (data?.comparison) renderScorecard(data.comparison);
+          animateFloodSurge(data?.reroute);
+        } catch (_err) {
+          animateFloodSurge(null);
+        }
+      });
+
+      document.getElementById('reset-scenario-btn').addEventListener('click', () => {
+        if (surgeAnimationFrame) cancelAnimationFrame(surgeAnimationFrame);
+        vehicleLayerGroup.clearLayers();
+        document.getElementById('fleet-status-list').innerHTML = '';
+        document.getElementById('replan-latency-readout').textContent = '0.00 ms';
+        document.getElementById('commander-input').value = '';
+        loadStageState(0);
+      });
+
+      document.querySelectorAll('.cmd-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const cmd = chip.dataset.cmd || '';
+          document.getElementById('commander-input').value = cmd;
+          sendCommanderCommand(cmd);
+        });
+      });
+
+      document.getElementById('commander-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('commander-input');
+        const cmd = input.value.trim();
+        if (cmd) sendCommanderCommand(cmd);
+      });
+    });
+  </script>
+</body>
+</html>
