@@ -59,7 +59,7 @@
       animation: pulse-crimson 1.4s infinite ease-in-out;
     }
     .leaflet-container {
-      background: #080d18;
+      background: #070c17;
       font-family: inherit;
     }
     .leaflet-popup-content-wrapper, .leaflet-popup-tip {
@@ -368,7 +368,6 @@
   </main>
 
   <script>
-    // Canonical 10 watershed nodes & fallback telemetry for standalone/offline resilience
     const FALLBACK_NODES = [
       { id: 'ragihalli_catchment', label: 'Ragihalli Catchment', lat: 12.7389, lng: 77.5744, elevation_m: 965, role: 'catchment', flooded: false },
       { id: 'bannerghatta_upper', label: 'Bannerghatta Upper', lat: 12.8008, lng: 77.5755, elevation_m: 975, role: 'depot', flooded: false },
@@ -420,18 +419,51 @@
     let surgeAnimationFrame = null;
 
     function initMap() {
-      map = L.map('watershed-map', { zoomControl: true }).setView([12.7701, 77.6337], 12);
+      map = L.map('watershed-map', {
+        zoomControl: true,
+        preferCanvas: true
+      }).setView([12.7701, 77.6337], 12);
 
-      const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        maxZoom: 19
+      // Local zero-dependency geospatial grid & contour layer (no external tile servers or API keys)
+      const LocalWatershedGridLayer = L.GridLayer.extend({
+        createTile: function (coords) {
+          const tile = document.createElement('canvas');
+          const size = this.getTileSize();
+          tile.width = size.x;
+          tile.height = size.y;
+          const ctx = tile.getContext('2d');
+
+          ctx.fillStyle = '#070c17';
+          ctx.fillRect(0, 0, size.x, size.y);
+
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
+          ctx.lineWidth = 1;
+          for (let r = 36; r < size.x; r += 48) {
+            ctx.beginPath();
+            ctx.arc(size.x * 0.5, size.y * 0.5, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(0.5, 0.5, size.x - 1, size.y - 1);
+
+          ctx.beginPath();
+          ctx.moveTo(size.x / 2, 0);
+          ctx.lineTo(size.x / 2, size.y);
+          ctx.moveTo(0, size.y / 2);
+          ctx.lineTo(size.x, size.y / 2);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillText(`SEC ${coords.z}/${coords.x}/${coords.y}`, 8, 16);
+
+          return tile;
+        }
       });
 
-      osmLayer.on('tileload', (event) => {
-        event.tile.style.filter = 'brightness(0.62) contrast(1.15) saturate(0.8) hue-rotate(180deg) invert(1)';
-      });
-
-      osmLayer.addTo(map);
+      new LocalWatershedGridLayer({ maxZoom: 19 }).addTo(map);
 
       edgeLayerGroup = L.layerGroup().addTo(map);
       nodeLayerGroup = L.layerGroup().addTo(map);
