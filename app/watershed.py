@@ -268,6 +268,14 @@ ROAD_EDGES: tuple[RoadEdgeSpec, ...] = (
         hazard_note="High-ground emergency bypass feeder into Jigani",
     ),
     RoadEdgeSpec(
+        source="jigani_bus_stand",
+        target="koppa_ridge_bypass",
+        travel_time_min=8.0,
+        capacity=130.0,
+        flood_threshold_stage=None,
+        hazard_note="High-ground emergency bypass climb from Jigani Bus Stand to Koppa Ridge (928m)",
+    ),
+    RoadEdgeSpec(
         source="koppa_ridge_bypass",
         target="svyasa_campus",
         travel_time_min=15.0,
